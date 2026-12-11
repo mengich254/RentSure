@@ -1,0 +1,158 @@
+RENTSURE - EVERYTHING
+Student: Jesse Okal (25/09844)   Supervisor: Dr. Paul Abuonji   BSc IT, KCA University
+
+======================================================================
+1. START THE SERVER
+======================================================================
+/opt/lampp/htdocs/RentSure/start.sh
+    Starts MySQL if it is off, builds if needed, runs the site.
+Open:  http://localhost:3000
+Stop:  Ctrl+C
+
+Other commands (first: cd /opt/lampp/htdocs/RentSure)
+sudo /opt/lampp/lampp startmysql    start the database only
+npm start                           run the built site
+npm run build                       rebuild after code changes
+npm run dev                         development mode with live reload
+npm run db:reset                    WIPE and restore demo data
+npm run db:backup                   save database copy in backups/
+
+See the database in phpMyAdmin:
+sudo /opt/lampp/lampp startapache   then open http://localhost/phpmyadmin
+
+======================================================================
+2. LOGINS (password for ALL: Demo@2026)
+======================================================================
+Administrator               admin@rentsure.test
+Landlord (verified)         landlord@rentsure.test
+Agent (verified)            agent@rentsure.test
+Landlord (waiting approval) pending@rentsure.test
+Tenant                      tenant@rentsure.test
+Tenant                      tenant2@rentsure.test
+
+Database:  host 127.0.0.1, port 3306, name rentsure, user root, no password
+Settings file: .env.local
+
+======================================================================
+3. LANGUAGES AND TOOLS
+======================================================================
+Front end (screens)   JavaScript with JSX (React 19), CSS
+Back end (logic)      JavaScript on Node.js 20 (Next.js 16)
+Database              SQL on MariaDB 10.4 from XAMPP (MySQL compatible)
+Startup script        Shell
+Libraries             mysql2 (database), bcryptjs (password hashing)
+Font                  Sora (stored locally, no internet needed)
+No PHP is used.
+
+======================================================================
+4. ARCHITECTURE (three tiers)
+======================================================================
+  Browser (tenant / landlord / agent / admin)
+        |  HTTP, port 3000
+  Next.js application on Node.js
+        pages (app/)  ->  server actions (app/actions.js)  ->  lib/
+        |  SQL, port 3306
+  MariaDB database "rentsure"          Files: storage/ (photos, documents)
+
+Pages are built on the server. Every save goes through app/actions.js,
+which checks the user's role first.
+
+======================================================================
+5. DATABASE TABLES
+======================================================================
+users             name, email, phone, hashed password, role, status
+verifications     documents, pending / approved / rejected, who reviewed
+properties        title, location, rent, bedrooms, features, photo, owner
+contact_releases  which tenant got which contact, and when
+ratings           1 to 5 stars and comment
+reports           complaint about a listing, open / resolved / dismissed
+
+Links: a user owns many properties and verifications; contact_releases
+and reports join tenants to properties; ratings join user to user.
+
+======================================================================
+6. WHERE THE FILES ARE (/opt/lampp/htdocs/RentSure)
+======================================================================
+app/page.js          home page
+app/listings/        browse, filter, house details
+app/login/ register/ accounts
+app/landlord/        landlord and agent dashboard
+app/admin/           administrator dashboard
+app/actions.js       all saving and permission checks
+app/layout.js        header and footer
+app/globals.css      design and animation
+app/documents/       serves verification documents (protected)
+app/photos/          serves house photos
+lib/db.js            database connection
+lib/auth.js          login sessions and roles
+lib/listings.js      rule for which homes are public
+db/schema.sql        creates the tables
+scripts/             reset and backup
+seed-images/         the pictures used for demo data
+storage/             uploaded photos and documents
+
+======================================================================
+7. WHAT TO SAY: THE PROJECT
+======================================================================
+Problem:  Tenants cannot tell genuine properties and authorised
+          landlords from fake ones.
+Solution: One database where advertisers are verified, contacts are
+          released under control and bad actors are held to account.
+
+Six features
+ 1. Registration and document verification
+ 2. Property listing: create, edit, remove
+ 3. Browse and filter by location, rent, bedrooms, features
+ 4. Controlled contact release, recorded
+ 5. Two-way ratings and reporting
+ 6. Admin approval, suspension and account management
+
+Roles
+ Tenant          search, get contact, rate, report
+ Landlord/agent  upload documents, manage listings, rate tenants
+ Administrator   approve documents, suspend, handle reports, view log
+
+Method: Rapid Application Development (RAD)
+
+======================================================================
+8. SECURITY
+======================================================================
+- Passwords are hashed with bcrypt, never stored as text.
+- Login uses a signed, httpOnly cookie that lasts 8 hours.
+- Role-based access control is checked on the server.
+- Contact details are not sent to the page until a logged-in tenant asks.
+- Database queries are parameterised (prevents SQL injection).
+- Uploads are limited to 4 MB and checked by type.
+- Only the admin and the uploader can open verification documents.
+- A suspended account is blocked and its homes are hidden.
+
+======================================================================
+9. DEMO (5 minutes)
+======================================================================
+1. Logged out: open a home, show there is no phone number.
+2. pending@ : cannot list a home yet.
+3. admin@   : open Peter's documents, click Approve.
+4. pending@ : publish a home.
+5. tenant@  : search it, Get contact, rate, report.
+6. admin@   : show the contact log and report, click Suspend.
+7. Log out  : the home is gone.
+
+======================================================================
+10. LIKELY QUESTIONS
+======================================================================
+Why MySQL when the slides say PostgreSQL?
+  This prototype uses XAMPP's database. The design is relational and can
+  be moved to PostgreSQL.
+Is it hosted?
+  Not yet. It runs locally. Cloud hosting with HTTPS is the next step.
+How is a landlord verified?
+  An administrator checks ID and ownership/authority documents by hand.
+  There is no land-registry check.
+How was it tested?
+  Browser walkthroughs of each role, including blocked actions.
+  No formal user testing yet.
+
+Out of scope: M-Pesa, e-leases, mobile apps, land-registry checks.
+Future work: cloud hosting, M-Pesa, email/SMS alerts, password reset.
+
+NOTE: homes, people, reviews and documents are made-up demo data.
